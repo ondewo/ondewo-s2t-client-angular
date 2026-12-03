@@ -661,6 +661,7 @@ export declare class TranscriptionReturnOptions implements GrpcMessage {
   private _returnAlternativeWordsNr;
   private _returnWordTiming;
   private _returnEndOfSpeechCandidate;
+  private _returnTurnDecisions;
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
    * @param _value initial values object or instance of TranscriptionReturnOptions to deeply clone from
@@ -684,6 +685,8 @@ export declare class TranscriptionReturnOptions implements GrpcMessage {
   set returnWordTiming(value: boolean);
   get returnEndOfSpeechCandidate(): boolean;
   set returnEndOfSpeechCandidate(value: boolean);
+  get returnTurnDecisions(): boolean;
+  set returnTurnDecisions(value: boolean);
   /**
    * Serialize message to binary data
    * @param instance message instance
@@ -718,6 +721,7 @@ export declare namespace TranscriptionReturnOptions {
     returnAlternativeWordsNr: number;
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
+    returnTurnDecisions: boolean;
   }
   /**
    * Protobuf JSON representation for TranscriptionReturnOptions
@@ -732,6 +736,7 @@ export declare namespace TranscriptionReturnOptions {
     returnAlternativeWordsNr: number;
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
+    returnTurnDecisions: boolean;
   }
 }
 /**
@@ -1364,6 +1369,7 @@ export declare class TranscribeStreamResponse implements GrpcMessage {
   private _utteranceStart;
   private _audioUuid;
   private _endOfSpeechCandidate;
+  private _turnDecision?;
   private _config?;
   private _oneofConfig;
   /**
@@ -1387,6 +1393,8 @@ export declare class TranscribeStreamResponse implements GrpcMessage {
   set audioUuid(value: string);
   get endOfSpeechCandidate(): boolean;
   set endOfSpeechCandidate(value: boolean);
+  get turnDecision(): TurnDecision | undefined;
+  set turnDecision(value: TurnDecision | undefined);
   get config(): TranscribeRequestConfig | undefined;
   set config(value: TranscribeRequestConfig | undefined);
   get oneofConfig(): TranscribeStreamResponse.OneofConfigCase;
@@ -1423,6 +1431,7 @@ export declare namespace TranscribeStreamResponse {
     utteranceStart: boolean;
     audioUuid: string;
     endOfSpeechCandidate: boolean;
+    turnDecision?: TurnDecision.AsObject;
     config?: TranscribeRequestConfig.AsObject;
   }
   /**
@@ -1437,11 +1446,123 @@ export declare namespace TranscribeStreamResponse {
     utteranceStart: boolean;
     audioUuid: string;
     endOfSpeechCandidate: boolean;
+    turnDecision: TurnDecision.AsProtobufJSON | null;
     config: TranscribeRequestConfig.AsProtobufJSON | null;
   }
   enum OneofConfigCase {
     none = 0,
     config = 1
+  }
+}
+/**
+ * Message implementation for ondewo.s2t.TurnDecision
+ */
+export declare class TurnDecision implements GrpcMessage {
+  static id: string;
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource): TurnDecision;
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: TurnDecision): void;
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(_instance: TurnDecision, _reader: BinaryReader): void;
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(_instance: TurnDecision, _writer: BinaryWriter): void;
+  private _outcome;
+  private _turnDetector;
+  private _endOfTurnProbability;
+  private _endOfTurnProbabilityThreshold;
+  private _silenceSeconds;
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of TurnDecision to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<TurnDecision.AsObject>);
+  get outcome(): TurnDecision.Outcome;
+  set outcome(value: TurnDecision.Outcome);
+  get turnDetector(): TurnDecision.TurnDetector;
+  set turnDetector(value: TurnDecision.TurnDetector);
+  get endOfTurnProbability(): number;
+  set endOfTurnProbability(value: number);
+  get endOfTurnProbabilityThreshold(): number;
+  set endOfTurnProbabilityThreshold(value: number);
+  get silenceSeconds(): number;
+  set silenceSeconds(value: number);
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary(): any;
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): TurnDecision.AsObject;
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON(): TurnDecision.AsObject;
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(options?: ToProtobufJSONOptions): TurnDecision.AsProtobufJSON;
+}
+export declare namespace TurnDecision {
+  /**
+   * Standard JavaScript object representation for TurnDecision
+   */
+  interface AsObject {
+    outcome: TurnDecision.Outcome;
+    turnDetector: TurnDecision.TurnDetector;
+    endOfTurnProbability: number;
+    endOfTurnProbabilityThreshold: number;
+    silenceSeconds: number;
+  }
+  /**
+   * Protobuf JSON representation for TurnDecision
+   */
+  interface AsProtobufJSON {
+    outcome: string;
+    turnDetector: string;
+    endOfTurnProbability: number;
+    endOfTurnProbabilityThreshold: number;
+    silenceSeconds: number;
+  }
+  enum Outcome {
+    OUTCOME_UNSPECIFIED = 0,
+    OUTCOME_NOT_FINISHED = 1,
+    OUTCOME_NO_VERDICT = 2,
+    OUTCOME_DICTATION_GUARD = 3,
+    OUTCOME_HOLD_UNCERTAIN = 4,
+    OUTCOME_HOLD_MIN_DELAY = 5,
+    OUTCOME_FINISHED = 6,
+    OUTCOME_HOLD_ELAPSED = 7,
+    OUTCOME_SILENCE_LIMIT = 8,
+    OUTCOME_END_OF_SPEECH = 9,
+    OUTCOME_MAX_UTTERANCE_DURATION = 10,
+    OUTCOME_END_OF_STREAM = 11
+  }
+  enum TurnDetector {
+    TURN_DETECTOR_UNSPECIFIED = 0,
+    TURN_DETECTOR_CHAT_LLM = 1,
+    TURN_DETECTOR_END_OF_UTTERANCE_LLM = 2,
+    TURN_DETECTOR_ONDEWO_DE = 3,
+    TURN_DETECTOR_ONDEWO_DE_FUSION = 4,
+    TURN_DETECTOR_PIPECAT_SMART_TURN = 5
   }
 }
 /**

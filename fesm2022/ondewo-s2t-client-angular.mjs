@@ -3,8 +3,7 @@ import { BinaryReader, BinaryWriter } from "google-protobuf";
 import * as googleProtobuf001 from "@ngx-grpc/well-known-types";
 import * as i0 from "@angular/core";
 import { Inject, Injectable, InjectionToken, Optional, inject, makeEnvironmentProviders } from "@angular/core";
-import * as i1 from "@ngx-grpc/core";
-import { GRPC_CLIENT_FACTORY, GRPC_INTERCEPTORS, takeMessages, throwStatusErrors } from "@ngx-grpc/core";
+import { GRPC_CLIENT_FACTORY, GRPC_INTERCEPTORS, GrpcHandler, takeMessages, throwStatusErrors } from "@ngx-grpc/core";
 import { HttpClient, HttpErrorResponse, HttpHeaders } from "@angular/common/http";
 import { Observable, catchError, firstValueFrom, from, isObservable, map, of, switchMap, throwError, timeout } from "rxjs";
 var Decoding;
@@ -802,6 +801,7 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 		_instance.returnAlternativeWordsNr = _instance.returnAlternativeWordsNr || 0;
 		_instance.returnWordTiming = _instance.returnWordTiming || false;
 		_instance.returnEndOfSpeechCandidate = _instance.returnEndOfSpeechCandidate || false;
+		_instance.returnTurnDecisions = _instance.returnTurnDecisions || false;
 	}
 	static deserializeBinaryFromReader(_instance, _reader) {
 		while (_reader.nextField()) {
@@ -834,6 +834,9 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 				case 9:
 					_instance.returnEndOfSpeechCandidate = _reader.readBool();
 					break;
+				case 10:
+					_instance.returnTurnDecisions = _reader.readBool();
+					break;
 				default: _reader.skipField();
 			}
 		}
@@ -849,6 +852,7 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 		if (_instance.returnAlternativeWordsNr) _writer.writeInt32(7, _instance.returnAlternativeWordsNr);
 		if (_instance.returnWordTiming) _writer.writeBool(8, _instance.returnWordTiming);
 		if (_instance.returnEndOfSpeechCandidate) _writer.writeBool(9, _instance.returnEndOfSpeechCandidate);
+		if (_instance.returnTurnDecisions) _writer.writeBool(10, _instance.returnTurnDecisions);
 	}
 	constructor(_value) {
 		_value = _value || {};
@@ -861,6 +865,7 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 		this.returnAlternativeWordsNr = _value.returnAlternativeWordsNr;
 		this.returnWordTiming = _value.returnWordTiming;
 		this.returnEndOfSpeechCandidate = _value.returnEndOfSpeechCandidate;
+		this.returnTurnDecisions = _value.returnTurnDecisions;
 		TranscriptionReturnOptions.refineValues(this);
 	}
 	get returnStartOfSpeech() {
@@ -917,6 +922,12 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 	set returnEndOfSpeechCandidate(value) {
 		this._returnEndOfSpeechCandidate = value;
 	}
+	get returnTurnDecisions() {
+		return this._returnTurnDecisions;
+	}
+	set returnTurnDecisions(value) {
+		this._returnTurnDecisions = value;
+	}
 	serializeBinary() {
 		const writer = new BinaryWriter();
 		TranscriptionReturnOptions.serializeBinaryToWriter(this, writer);
@@ -932,7 +943,8 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 			returnAlternativeWords: this.returnAlternativeWords,
 			returnAlternativeWordsNr: this.returnAlternativeWordsNr,
 			returnWordTiming: this.returnWordTiming,
-			returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate
+			returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
+			returnTurnDecisions: this.returnTurnDecisions
 		};
 	}
 	toJSON() {
@@ -948,7 +960,8 @@ var TranscriptionReturnOptions = class TranscriptionReturnOptions {
 			returnAlternativeWords: this.returnAlternativeWords,
 			returnAlternativeWordsNr: this.returnAlternativeWordsNr,
 			returnWordTiming: this.returnWordTiming,
-			returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate
+			returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
+			returnTurnDecisions: this.returnTurnDecisions
 		};
 	}
 };
@@ -1676,6 +1689,7 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 		_instance.utteranceStart = _instance.utteranceStart || false;
 		_instance.audioUuid = _instance.audioUuid || "";
 		_instance.endOfSpeechCandidate = _instance.endOfSpeechCandidate || false;
+		_instance.turnDecision = _instance.turnDecision || void 0;
 	}
 	static deserializeBinaryFromReader(_instance, _reader) {
 		while (_reader.nextField()) {
@@ -1707,6 +1721,10 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 				case 9:
 					_instance.endOfSpeechCandidate = _reader.readBool();
 					break;
+				case 10:
+					_instance.turnDecision = new TurnDecision();
+					_reader.readMessage(_instance.turnDecision, TurnDecision.deserializeBinaryFromReader);
+					break;
 				case 8:
 					_instance.config = new TranscribeRequestConfig();
 					_reader.readMessage(_instance.config, TranscribeRequestConfig.deserializeBinaryFromReader);
@@ -1725,6 +1743,7 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 		if (_instance.utteranceStart) _writer.writeBool(6, _instance.utteranceStart);
 		if (_instance.audioUuid) _writer.writeString(7, _instance.audioUuid);
 		if (_instance.endOfSpeechCandidate) _writer.writeBool(9, _instance.endOfSpeechCandidate);
+		if (_instance.turnDecision) _writer.writeMessage(10, _instance.turnDecision, TurnDecision.serializeBinaryToWriter);
 		if (_instance.config) _writer.writeMessage(8, _instance.config, TranscribeRequestConfig.serializeBinaryToWriter);
 	}
 	constructor(_value) {
@@ -1738,6 +1757,7 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 		this.utteranceStart = _value.utteranceStart;
 		this.audioUuid = _value.audioUuid;
 		this.endOfSpeechCandidate = _value.endOfSpeechCandidate;
+		this.turnDecision = _value.turnDecision ? new TurnDecision(_value.turnDecision) : void 0;
 		this.config = _value.config ? new TranscribeRequestConfig(_value.config) : void 0;
 		TranscribeStreamResponse.refineValues(this);
 	}
@@ -1789,6 +1809,12 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 	set endOfSpeechCandidate(value) {
 		this._endOfSpeechCandidate = value;
 	}
+	get turnDecision() {
+		return this._turnDecision;
+	}
+	set turnDecision(value) {
+		this._turnDecision = value;
+	}
 	get config() {
 		return this._config;
 	}
@@ -1814,6 +1840,7 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 			utteranceStart: this.utteranceStart,
 			audioUuid: this.audioUuid,
 			endOfSpeechCandidate: this.endOfSpeechCandidate,
+			turnDecision: this.turnDecision ? this.turnDecision.toObject() : void 0,
 			config: this.config ? this.config.toObject() : void 0
 		};
 	}
@@ -1830,6 +1857,7 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 			utteranceStart: this.utteranceStart,
 			audioUuid: this.audioUuid,
 			endOfSpeechCandidate: this.endOfSpeechCandidate,
+			turnDecision: this.turnDecision ? this.turnDecision.toProtobufJSON(options) : null,
 			config: this.config ? this.config.toProtobufJSON(options) : null
 		};
 	}
@@ -1840,6 +1868,141 @@ var TranscribeStreamResponse = class TranscribeStreamResponse {
 		OneofConfigCase[OneofConfigCase["config"] = 1] = "config";
 	})(TranscribeStreamResponse.OneofConfigCase || (TranscribeStreamResponse.OneofConfigCase = {}));
 })(TranscribeStreamResponse || (TranscribeStreamResponse = {}));
+var TurnDecision = class TurnDecision {
+	static {
+		this.id = "ondewo.s2t.TurnDecision";
+	}
+	static deserializeBinary(bytes) {
+		const instance = new TurnDecision();
+		TurnDecision.deserializeBinaryFromReader(instance, new BinaryReader(bytes));
+		return instance;
+	}
+	static refineValues(_instance) {
+		_instance.outcome = _instance.outcome || 0;
+		_instance.turnDetector = _instance.turnDetector || 0;
+		_instance.silenceSeconds = _instance.silenceSeconds || 0;
+	}
+	static deserializeBinaryFromReader(_instance, _reader) {
+		while (_reader.nextField()) {
+			if (_reader.isEndGroup()) break;
+			switch (_reader.getFieldNumber()) {
+				case 1:
+					_instance.outcome = _reader.readEnum();
+					break;
+				case 2:
+					_instance.turnDetector = _reader.readEnum();
+					break;
+				case 3:
+					_instance.endOfTurnProbability = _reader.readFloat();
+					break;
+				case 4:
+					_instance.endOfTurnProbabilityThreshold = _reader.readFloat();
+					break;
+				case 5:
+					_instance.silenceSeconds = _reader.readFloat();
+					break;
+				default: _reader.skipField();
+			}
+		}
+		TurnDecision.refineValues(_instance);
+	}
+	static serializeBinaryToWriter(_instance, _writer) {
+		if (_instance.outcome) _writer.writeEnum(1, _instance.outcome);
+		if (_instance.turnDetector) _writer.writeEnum(2, _instance.turnDetector);
+		if (_instance.endOfTurnProbability !== void 0 && _instance.endOfTurnProbability !== null) _writer.writeFloat(3, _instance.endOfTurnProbability);
+		if (_instance.endOfTurnProbabilityThreshold !== void 0 && _instance.endOfTurnProbabilityThreshold !== null) _writer.writeFloat(4, _instance.endOfTurnProbabilityThreshold);
+		if (_instance.silenceSeconds) _writer.writeFloat(5, _instance.silenceSeconds);
+	}
+	constructor(_value) {
+		_value = _value || {};
+		this.outcome = _value.outcome;
+		this.turnDetector = _value.turnDetector;
+		this.endOfTurnProbability = _value.endOfTurnProbability;
+		this.endOfTurnProbabilityThreshold = _value.endOfTurnProbabilityThreshold;
+		this.silenceSeconds = _value.silenceSeconds;
+		TurnDecision.refineValues(this);
+	}
+	get outcome() {
+		return this._outcome;
+	}
+	set outcome(value) {
+		this._outcome = value;
+	}
+	get turnDetector() {
+		return this._turnDetector;
+	}
+	set turnDetector(value) {
+		this._turnDetector = value;
+	}
+	get endOfTurnProbability() {
+		return this._endOfTurnProbability;
+	}
+	set endOfTurnProbability(value) {
+		this._endOfTurnProbability = value;
+	}
+	get endOfTurnProbabilityThreshold() {
+		return this._endOfTurnProbabilityThreshold;
+	}
+	set endOfTurnProbabilityThreshold(value) {
+		this._endOfTurnProbabilityThreshold = value;
+	}
+	get silenceSeconds() {
+		return this._silenceSeconds;
+	}
+	set silenceSeconds(value) {
+		this._silenceSeconds = value;
+	}
+	serializeBinary() {
+		const writer = new BinaryWriter();
+		TurnDecision.serializeBinaryToWriter(this, writer);
+		return writer.getResultBuffer();
+	}
+	toObject() {
+		return {
+			outcome: this.outcome,
+			turnDetector: this.turnDetector,
+			endOfTurnProbability: this.endOfTurnProbability,
+			endOfTurnProbabilityThreshold: this.endOfTurnProbabilityThreshold,
+			silenceSeconds: this.silenceSeconds
+		};
+	}
+	toJSON() {
+		return this.toObject();
+	}
+	toProtobufJSON(options) {
+		return {
+			outcome: TurnDecision.Outcome[this.outcome === null || this.outcome === void 0 ? 0 : this.outcome],
+			turnDetector: TurnDecision.TurnDetector[this.turnDetector === null || this.turnDetector === void 0 ? 0 : this.turnDetector],
+			endOfTurnProbability: this.endOfTurnProbability,
+			endOfTurnProbabilityThreshold: this.endOfTurnProbabilityThreshold,
+			silenceSeconds: this.silenceSeconds
+		};
+	}
+};
+(function(TurnDecision) {
+	(function(Outcome) {
+		Outcome[Outcome["OUTCOME_UNSPECIFIED"] = 0] = "OUTCOME_UNSPECIFIED";
+		Outcome[Outcome["OUTCOME_NOT_FINISHED"] = 1] = "OUTCOME_NOT_FINISHED";
+		Outcome[Outcome["OUTCOME_NO_VERDICT"] = 2] = "OUTCOME_NO_VERDICT";
+		Outcome[Outcome["OUTCOME_DICTATION_GUARD"] = 3] = "OUTCOME_DICTATION_GUARD";
+		Outcome[Outcome["OUTCOME_HOLD_UNCERTAIN"] = 4] = "OUTCOME_HOLD_UNCERTAIN";
+		Outcome[Outcome["OUTCOME_HOLD_MIN_DELAY"] = 5] = "OUTCOME_HOLD_MIN_DELAY";
+		Outcome[Outcome["OUTCOME_FINISHED"] = 6] = "OUTCOME_FINISHED";
+		Outcome[Outcome["OUTCOME_HOLD_ELAPSED"] = 7] = "OUTCOME_HOLD_ELAPSED";
+		Outcome[Outcome["OUTCOME_SILENCE_LIMIT"] = 8] = "OUTCOME_SILENCE_LIMIT";
+		Outcome[Outcome["OUTCOME_END_OF_SPEECH"] = 9] = "OUTCOME_END_OF_SPEECH";
+		Outcome[Outcome["OUTCOME_MAX_UTTERANCE_DURATION"] = 10] = "OUTCOME_MAX_UTTERANCE_DURATION";
+		Outcome[Outcome["OUTCOME_END_OF_STREAM"] = 11] = "OUTCOME_END_OF_STREAM";
+	})(TurnDecision.Outcome || (TurnDecision.Outcome = {}));
+	(function(TurnDetector) {
+		TurnDetector[TurnDetector["TURN_DETECTOR_UNSPECIFIED"] = 0] = "TURN_DETECTOR_UNSPECIFIED";
+		TurnDetector[TurnDetector["TURN_DETECTOR_CHAT_LLM"] = 1] = "TURN_DETECTOR_CHAT_LLM";
+		TurnDetector[TurnDetector["TURN_DETECTOR_END_OF_UTTERANCE_LLM"] = 2] = "TURN_DETECTOR_END_OF_UTTERANCE_LLM";
+		TurnDetector[TurnDetector["TURN_DETECTOR_ONDEWO_DE"] = 3] = "TURN_DETECTOR_ONDEWO_DE";
+		TurnDetector[TurnDetector["TURN_DETECTOR_ONDEWO_DE_FUSION"] = 4] = "TURN_DETECTOR_ONDEWO_DE_FUSION";
+		TurnDetector[TurnDetector["TURN_DETECTOR_PIPECAT_SMART_TURN"] = 5] = "TURN_DETECTOR_PIPECAT_SMART_TURN";
+	})(TurnDecision.TurnDetector || (TurnDecision.TurnDetector = {}));
+})(TurnDecision || (TurnDecision = {}));
 var TranscribeFileRequest = class TranscribeFileRequest {
 	static {
 		this.id = "ondewo.s2t.TranscribeFileRequest";
@@ -8682,7 +8845,7 @@ var Speech2TextClient = class Speech2TextClient {
 	static {
 		this.ɵfac = i0.ɵɵngDeclareFactory({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: Speech2TextClient,
 			deps: [
@@ -8691,7 +8854,7 @@ var Speech2TextClient = class Speech2TextClient {
 					optional: true
 				},
 				{ token: GRPC_CLIENT_FACTORY },
-				{ token: i1.GrpcHandler }
+				{ token: GrpcHandler }
 			],
 			target: i0.ɵɵFactoryTarget.Injectable
 		});
@@ -8699,7 +8862,7 @@ var Speech2TextClient = class Speech2TextClient {
 	static {
 		this.ɵprov = i0.ɵɵngDeclareInjectable({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: Speech2TextClient,
 			providedIn: "any"
@@ -8708,7 +8871,7 @@ var Speech2TextClient = class Speech2TextClient {
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: Speech2TextClient,
 	decorators: [{
@@ -8730,7 +8893,7 @@ i0.ɵɵngDeclareClassMetadata({
 				args: [GRPC_CLIENT_FACTORY]
 			}]
 		},
-		{ type: i1.GrpcHandler }
+		{ type: GrpcHandler }
 	]
 });
 const TOKEN_PROVIDER = new InjectionToken("ONDEWO_S2T_TOKEN_PROVIDER");
@@ -9465,7 +9628,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 	static {
 		this.ɵfac = i0.ɵɵngDeclareFactory({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: KeycloakTokenProvider,
 			deps: [],
@@ -9475,7 +9638,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 	static {
 		this.ɵprov = i0.ɵɵngDeclareInjectable({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: KeycloakTokenProvider,
 			providedIn: "root"
@@ -9484,7 +9647,7 @@ var KeycloakTokenProvider = class KeycloakTokenProvider {
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: KeycloakTokenProvider,
 	decorators: [{
@@ -9545,7 +9708,7 @@ var AuthGrpcInterceptor = class AuthGrpcInterceptor {
 	static {
 		this.ɵfac = i0.ɵɵngDeclareFactory({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: AuthGrpcInterceptor,
 			deps: [{ token: TOKEN_PROVIDER }],
@@ -9555,7 +9718,7 @@ var AuthGrpcInterceptor = class AuthGrpcInterceptor {
 	static {
 		this.ɵprov = i0.ɵɵngDeclareInjectable({
 			minVersion: "12.0.0",
-			version: "22.3.0",
+			version: "22.3.2",
 			ngImport: i0,
 			type: AuthGrpcInterceptor
 		});
@@ -9563,7 +9726,7 @@ var AuthGrpcInterceptor = class AuthGrpcInterceptor {
 };
 i0.ɵɵngDeclareClassMetadata({
 	minVersion: "12.0.0",
-	version: "22.3.0",
+	version: "22.3.2",
 	ngImport: i0,
 	type: AuthGrpcInterceptor,
 	decorators: [{ type: Injectable }],
@@ -9647,6 +9810,6 @@ function buildGrpcWebHost(config) {
 function warnInsecure(authority) {
 	console.warn(`ONDEWO gRPC-web: insecure http:// endpoint ${authority}; requests and bearer tokens are sent unencrypted. Use useSecureChannel: true (https://) outside local development.`);
 }
-export { AUTHORIZATION_HEADER, AcousticModels, AddDataToUserLanguageModelRequest, AuthGrpcInterceptor, BEARER_PREFIX, BROWSER_UNSUPPORTED_TLS_FIELDS, CONSOLE_KEYCLOAK_LOGGER, CkptFile, CreateUserLanguageModelRequest, DEFAULT_KEYCLOAK_TIMINGS, Decoding, DeleteUserLanguageModelRequest, GLOBAL_KEYCLOAK_SCHEDULER, GRPC_SPEECH2_TEXT_CLIENT_SETTINGS, GrpcWebEndpointError, HTTP_TIMEOUT_IN_S, InferenceBackend, KEYCLOAK_TOKEN_PROVIDER_CONFIG, KeycloakAuthenticationError, KeycloakTokenProvider, KeycloakTokenSession, KeycloakTransportError, LanguageModelPipelineId, LanguageModels, ListS2tDomainsRequest, ListS2tDomainsResponse, ListS2tLanguageModelsRequest, ListS2tLanguageModelsResponse, ListS2tLanguagesRequest, ListS2tLanguagesResponse, ListS2tNormalizationPipelinesRequest, ListS2tNormalizationPipelinesResponse, ListS2tPipelinesRequest, ListS2tPipelinesResponse, Logging, MAX_ERROR_BODY_CHARS, MAX_REFRESH_RETRY_EXPONENT, MIN_REFRESH_DELAY_IN_S, OpenaiLlmOptions, Parakeet, PostProcessing, PostProcessingOptions, PostProcessors, PtFiles, Pyannote, REDACTED, REFRESH_RETRY_BASE_DELAY_IN_S, REFRESH_RETRY_MAX_DELAY_IN_S, REFRESH_SKEW_IN_S, ReasoningEffort, S2tCloudProviderConfig, S2tCloudProviderConfigAmazon, S2tCloudProviderConfigDeepgram, S2tCloudProviderConfigGoogle, S2tCloudProviderConfigMicrosoft, S2tCloudServiceAmazon, S2tCloudServiceDeepgram, S2tCloudServiceGoogle, S2tCloudServiceMicrosoft, S2tDescription, S2tGetServiceInfoResponse, S2tInference, S2tLlmPostProcessing, S2tLlmPostProcessingInverseNormalizationOptions, S2tLlmPostProcessingNormalizationOptions, S2tLlmPostProcessingSubTaskOptions, S2tLlmPostProcessingSummarizationOptions, S2tLlmPostProcessingTranslationOptions, S2tNormalization, S2tPipelineId, ServiceTier, Silero, Speech2TextClient, Speech2TextConfig, StreamingServer, StreamingSpeechRecognition, SymSpell, TOKEN_PROVIDER, TrainUserLanguageModelRequest, TranscribeFileRequest, TranscribeFileResponse, TranscribeRequestConfig, TranscribeStreamRequest, TranscribeStreamResponse, Transcription, TranscriptionAlternative, TranscriptionReturnOptions, TsdMethod, TurnDetectionChatLlmOptions, TurnDetectionContextTurn, TurnDetectionConversationContext, TurnDetectionEndOfUtteranceLlmOptions, TurnDetectionHoldBand, TurnDetectionHoldBands, TurnDetectionOndewoDeFusionOptions, TurnDetectionOndewoDeOptions, TurnDetectionOptions, TurnDetectionPipecatSmartTurnOptions, UtteranceDetectionOptions, VadMethod, Verbosity, VoiceActivityDetection, Wav2Vec, Wav2VecTriton, WespeakerTsd, Whisper, WhisperTriton, WordAlternative, WordDetail, acquireKeycloakTokenSession, authHttpInterceptor, backoffDelayInS, buildBearerValue, buildGrpcWebHost, keycloakSessionRegistryKey, provideOndewoS2tAuth, redactSecret, resolveBearerValue, resolveToken };
+export { AUTHORIZATION_HEADER, AcousticModels, AddDataToUserLanguageModelRequest, AuthGrpcInterceptor, BEARER_PREFIX, BROWSER_UNSUPPORTED_TLS_FIELDS, CONSOLE_KEYCLOAK_LOGGER, CkptFile, CreateUserLanguageModelRequest, DEFAULT_KEYCLOAK_TIMINGS, Decoding, DeleteUserLanguageModelRequest, GLOBAL_KEYCLOAK_SCHEDULER, GRPC_SPEECH2_TEXT_CLIENT_SETTINGS, GrpcWebEndpointError, HTTP_TIMEOUT_IN_S, InferenceBackend, KEYCLOAK_TOKEN_PROVIDER_CONFIG, KeycloakAuthenticationError, KeycloakTokenProvider, KeycloakTokenSession, KeycloakTransportError, LanguageModelPipelineId, LanguageModels, ListS2tDomainsRequest, ListS2tDomainsResponse, ListS2tLanguageModelsRequest, ListS2tLanguageModelsResponse, ListS2tLanguagesRequest, ListS2tLanguagesResponse, ListS2tNormalizationPipelinesRequest, ListS2tNormalizationPipelinesResponse, ListS2tPipelinesRequest, ListS2tPipelinesResponse, Logging, MAX_ERROR_BODY_CHARS, MAX_REFRESH_RETRY_EXPONENT, MIN_REFRESH_DELAY_IN_S, OpenaiLlmOptions, Parakeet, PostProcessing, PostProcessingOptions, PostProcessors, PtFiles, Pyannote, REDACTED, REFRESH_RETRY_BASE_DELAY_IN_S, REFRESH_RETRY_MAX_DELAY_IN_S, REFRESH_SKEW_IN_S, ReasoningEffort, S2tCloudProviderConfig, S2tCloudProviderConfigAmazon, S2tCloudProviderConfigDeepgram, S2tCloudProviderConfigGoogle, S2tCloudProviderConfigMicrosoft, S2tCloudServiceAmazon, S2tCloudServiceDeepgram, S2tCloudServiceGoogle, S2tCloudServiceMicrosoft, S2tDescription, S2tGetServiceInfoResponse, S2tInference, S2tLlmPostProcessing, S2tLlmPostProcessingInverseNormalizationOptions, S2tLlmPostProcessingNormalizationOptions, S2tLlmPostProcessingSubTaskOptions, S2tLlmPostProcessingSummarizationOptions, S2tLlmPostProcessingTranslationOptions, S2tNormalization, S2tPipelineId, ServiceTier, Silero, Speech2TextClient, Speech2TextConfig, StreamingServer, StreamingSpeechRecognition, SymSpell, TOKEN_PROVIDER, TrainUserLanguageModelRequest, TranscribeFileRequest, TranscribeFileResponse, TranscribeRequestConfig, TranscribeStreamRequest, TranscribeStreamResponse, Transcription, TranscriptionAlternative, TranscriptionReturnOptions, TsdMethod, TurnDecision, TurnDetectionChatLlmOptions, TurnDetectionContextTurn, TurnDetectionConversationContext, TurnDetectionEndOfUtteranceLlmOptions, TurnDetectionHoldBand, TurnDetectionHoldBands, TurnDetectionOndewoDeFusionOptions, TurnDetectionOndewoDeOptions, TurnDetectionOptions, TurnDetectionPipecatSmartTurnOptions, UtteranceDetectionOptions, VadMethod, Verbosity, VoiceActivityDetection, Wav2Vec, Wav2VecTriton, WespeakerTsd, Whisper, WhisperTriton, WordAlternative, WordDetail, acquireKeycloakTokenSession, authHttpInterceptor, backoffDelayInS, buildBearerValue, buildGrpcWebHost, keycloakSessionRegistryKey, provideOndewoS2tAuth, redactSecret, resolveBearerValue, resolveToken };
 
 //# sourceMappingURL=ondewo-s2t-client-angular.mjs.map

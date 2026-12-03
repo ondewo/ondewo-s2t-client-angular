@@ -1659,6 +1659,7 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     _instance.returnWordTiming = _instance.returnWordTiming || false;
     _instance.returnEndOfSpeechCandidate =
       _instance.returnEndOfSpeechCandidate || false;
+    _instance.returnTurnDecisions = _instance.returnTurnDecisions || false;
   }
 
   /**
@@ -1700,6 +1701,9 @@ export class TranscriptionReturnOptions implements GrpcMessage {
           break;
         case 9:
           _instance.returnEndOfSpeechCandidate = _reader.readBool();
+          break;
+        case 10:
+          _instance.returnTurnDecisions = _reader.readBool();
           break;
         default:
           _reader.skipField();
@@ -1745,6 +1749,9 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     if (_instance.returnEndOfSpeechCandidate) {
       _writer.writeBool(9, _instance.returnEndOfSpeechCandidate);
     }
+    if (_instance.returnTurnDecisions) {
+      _writer.writeBool(10, _instance.returnTurnDecisions);
+    }
   }
 
   private _returnStartOfSpeech: boolean;
@@ -1756,6 +1763,7 @@ export class TranscriptionReturnOptions implements GrpcMessage {
   private _returnAlternativeWordsNr: number;
   private _returnWordTiming: boolean;
   private _returnEndOfSpeechCandidate: boolean;
+  private _returnTurnDecisions: boolean;
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -1774,6 +1782,7 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     this.returnAlternativeWordsNr = _value.returnAlternativeWordsNr;
     this.returnWordTiming = _value.returnWordTiming;
     this.returnEndOfSpeechCandidate = _value.returnEndOfSpeechCandidate;
+    this.returnTurnDecisions = _value.returnTurnDecisions;
     TranscriptionReturnOptions.refineValues(this);
   }
   get returnStartOfSpeech(): boolean {
@@ -1830,6 +1839,12 @@ export class TranscriptionReturnOptions implements GrpcMessage {
   set returnEndOfSpeechCandidate(value: boolean) {
     this._returnEndOfSpeechCandidate = value;
   }
+  get returnTurnDecisions(): boolean {
+    return this._returnTurnDecisions;
+  }
+  set returnTurnDecisions(value: boolean) {
+    this._returnTurnDecisions = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -1854,7 +1869,8 @@ export class TranscriptionReturnOptions implements GrpcMessage {
       returnAlternativeWords: this.returnAlternativeWords,
       returnAlternativeWordsNr: this.returnAlternativeWordsNr,
       returnWordTiming: this.returnWordTiming,
-      returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate
+      returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
+      returnTurnDecisions: this.returnTurnDecisions
     };
   }
 
@@ -1883,7 +1899,8 @@ export class TranscriptionReturnOptions implements GrpcMessage {
       returnAlternativeWords: this.returnAlternativeWords,
       returnAlternativeWordsNr: this.returnAlternativeWordsNr,
       returnWordTiming: this.returnWordTiming,
-      returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate
+      returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
+      returnTurnDecisions: this.returnTurnDecisions
     };
   }
 }
@@ -1901,6 +1918,7 @@ export module TranscriptionReturnOptions {
     returnAlternativeWordsNr: number;
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
+    returnTurnDecisions: boolean;
   }
 
   /**
@@ -1916,6 +1934,7 @@ export module TranscriptionReturnOptions {
     returnAlternativeWordsNr: number;
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
+    returnTurnDecisions: boolean;
   }
 }
 
@@ -3414,6 +3433,7 @@ export class TranscribeStreamResponse implements GrpcMessage {
     _instance.utteranceStart = _instance.utteranceStart || false;
     _instance.audioUuid = _instance.audioUuid || '';
     _instance.endOfSpeechCandidate = _instance.endOfSpeechCandidate || false;
+    _instance.turnDecision = _instance.turnDecision || undefined;
   }
 
   /**
@@ -3459,6 +3479,13 @@ export class TranscribeStreamResponse implements GrpcMessage {
           break;
         case 9:
           _instance.endOfSpeechCandidate = _reader.readBool();
+          break;
+        case 10:
+          _instance.turnDecision = new TurnDecision();
+          _reader.readMessage(
+            _instance.turnDecision,
+            TurnDecision.deserializeBinaryFromReader
+          );
           break;
         case 8:
           _instance.config = new TranscribeRequestConfig();
@@ -3512,6 +3539,13 @@ export class TranscribeStreamResponse implements GrpcMessage {
     if (_instance.endOfSpeechCandidate) {
       _writer.writeBool(9, _instance.endOfSpeechCandidate);
     }
+    if (_instance.turnDecision) {
+      _writer.writeMessage(
+        10,
+        _instance.turnDecision as any,
+        TurnDecision.serializeBinaryToWriter
+      );
+    }
     if (_instance.config) {
       _writer.writeMessage(
         8,
@@ -3529,6 +3563,7 @@ export class TranscribeStreamResponse implements GrpcMessage {
   private _utteranceStart: boolean;
   private _audioUuid: string;
   private _endOfSpeechCandidate: boolean;
+  private _turnDecision?: TurnDecision;
   private _config?: TranscribeRequestConfig;
 
   private _oneofConfig: TranscribeStreamResponse.OneofConfigCase =
@@ -3550,6 +3585,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
     this.utteranceStart = _value.utteranceStart;
     this.audioUuid = _value.audioUuid;
     this.endOfSpeechCandidate = _value.endOfSpeechCandidate;
+    this.turnDecision = _value.turnDecision
+      ? new TurnDecision(_value.turnDecision)
+      : undefined;
     this.config = _value.config
       ? new TranscribeRequestConfig(_value.config)
       : undefined;
@@ -3603,6 +3641,12 @@ export class TranscribeStreamResponse implements GrpcMessage {
   set endOfSpeechCandidate(value: boolean) {
     this._endOfSpeechCandidate = value;
   }
+  get turnDecision(): TurnDecision | undefined {
+    return this._turnDecision;
+  }
+  set turnDecision(value: TurnDecision | undefined) {
+    this._turnDecision = value;
+  }
   get config(): TranscribeRequestConfig | undefined {
     return this._config;
   }
@@ -3639,6 +3683,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
       utteranceStart: this.utteranceStart,
       audioUuid: this.audioUuid,
       endOfSpeechCandidate: this.endOfSpeechCandidate,
+      turnDecision: this.turnDecision
+        ? this.turnDecision.toObject()
+        : undefined,
       config: this.config ? this.config.toObject() : undefined
     };
   }
@@ -3670,6 +3717,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
       utteranceStart: this.utteranceStart,
       audioUuid: this.audioUuid,
       endOfSpeechCandidate: this.endOfSpeechCandidate,
+      turnDecision: this.turnDecision
+        ? this.turnDecision.toProtobufJSON(options)
+        : null,
       config: this.config ? this.config.toProtobufJSON(options) : null
     };
   }
@@ -3687,6 +3737,7 @@ export module TranscribeStreamResponse {
     utteranceStart: boolean;
     audioUuid: string;
     endOfSpeechCandidate: boolean;
+    turnDecision?: TurnDecision.AsObject;
     config?: TranscribeRequestConfig.AsObject;
   }
 
@@ -3702,11 +3753,258 @@ export module TranscribeStreamResponse {
     utteranceStart: boolean;
     audioUuid: string;
     endOfSpeechCandidate: boolean;
+    turnDecision: TurnDecision.AsProtobufJSON | null;
     config: TranscribeRequestConfig.AsProtobufJSON | null;
   }
   export enum OneofConfigCase {
     none = 0,
     config = 1
+  }
+}
+
+/**
+ * Message implementation for ondewo.s2t.TurnDecision
+ */
+export class TurnDecision implements GrpcMessage {
+  static id = 'ondewo.s2t.TurnDecision';
+
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource) {
+    const instance = new TurnDecision();
+    TurnDecision.deserializeBinaryFromReader(instance, new BinaryReader(bytes));
+    return instance;
+  }
+
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: TurnDecision) {
+    _instance.outcome = _instance.outcome || 0;
+    _instance.turnDetector = _instance.turnDetector || 0;
+    _instance.silenceSeconds = _instance.silenceSeconds || 0;
+  }
+
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(
+    _instance: TurnDecision,
+    _reader: BinaryReader
+  ) {
+    while (_reader.nextField()) {
+      if (_reader.isEndGroup()) break;
+
+      switch (_reader.getFieldNumber()) {
+        case 1:
+          _instance.outcome = _reader.readEnum();
+          break;
+        case 2:
+          _instance.turnDetector = _reader.readEnum();
+          break;
+        case 3:
+          _instance.endOfTurnProbability = _reader.readFloat();
+          break;
+        case 4:
+          _instance.endOfTurnProbabilityThreshold = _reader.readFloat();
+          break;
+        case 5:
+          _instance.silenceSeconds = _reader.readFloat();
+          break;
+        default:
+          _reader.skipField();
+      }
+    }
+
+    TurnDecision.refineValues(_instance);
+  }
+
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(
+    _instance: TurnDecision,
+    _writer: BinaryWriter
+  ) {
+    if (_instance.outcome) {
+      _writer.writeEnum(1, _instance.outcome);
+    }
+    if (_instance.turnDetector) {
+      _writer.writeEnum(2, _instance.turnDetector);
+    }
+    if (
+      _instance.endOfTurnProbability !== undefined &&
+      _instance.endOfTurnProbability !== null
+    ) {
+      _writer.writeFloat(3, _instance.endOfTurnProbability);
+    }
+    if (
+      _instance.endOfTurnProbabilityThreshold !== undefined &&
+      _instance.endOfTurnProbabilityThreshold !== null
+    ) {
+      _writer.writeFloat(4, _instance.endOfTurnProbabilityThreshold);
+    }
+    if (_instance.silenceSeconds) {
+      _writer.writeFloat(5, _instance.silenceSeconds);
+    }
+  }
+
+  private _outcome: TurnDecision.Outcome;
+  private _turnDetector: TurnDecision.TurnDetector;
+  private _endOfTurnProbability: number;
+  private _endOfTurnProbabilityThreshold: number;
+  private _silenceSeconds: number;
+
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of TurnDecision to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<TurnDecision.AsObject>) {
+    _value = _value || {};
+    this.outcome = _value.outcome;
+    this.turnDetector = _value.turnDetector;
+    this.endOfTurnProbability = _value.endOfTurnProbability;
+    this.endOfTurnProbabilityThreshold = _value.endOfTurnProbabilityThreshold;
+    this.silenceSeconds = _value.silenceSeconds;
+    TurnDecision.refineValues(this);
+  }
+  get outcome(): TurnDecision.Outcome {
+    return this._outcome;
+  }
+  set outcome(value: TurnDecision.Outcome) {
+    this._outcome = value;
+  }
+  get turnDetector(): TurnDecision.TurnDetector {
+    return this._turnDetector;
+  }
+  set turnDetector(value: TurnDecision.TurnDetector) {
+    this._turnDetector = value;
+  }
+  get endOfTurnProbability(): number {
+    return this._endOfTurnProbability;
+  }
+  set endOfTurnProbability(value: number) {
+    this._endOfTurnProbability = value;
+  }
+  get endOfTurnProbabilityThreshold(): number {
+    return this._endOfTurnProbabilityThreshold;
+  }
+  set endOfTurnProbabilityThreshold(value: number) {
+    this._endOfTurnProbabilityThreshold = value;
+  }
+  get silenceSeconds(): number {
+    return this._silenceSeconds;
+  }
+  set silenceSeconds(value: number) {
+    this._silenceSeconds = value;
+  }
+
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary() {
+    const writer = new BinaryWriter();
+    TurnDecision.serializeBinaryToWriter(this, writer);
+    return writer.getResultBuffer();
+  }
+
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): TurnDecision.AsObject {
+    return {
+      outcome: this.outcome,
+      turnDetector: this.turnDetector,
+      endOfTurnProbability: this.endOfTurnProbability,
+      endOfTurnProbabilityThreshold: this.endOfTurnProbabilityThreshold,
+      silenceSeconds: this.silenceSeconds
+    };
+  }
+
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON() {
+    return this.toObject();
+  }
+
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(
+    // @ts-ignore
+    options?: ToProtobufJSONOptions
+  ): TurnDecision.AsProtobufJSON {
+    return {
+      outcome:
+        TurnDecision.Outcome[
+          this.outcome === null || this.outcome === undefined ? 0 : this.outcome
+        ],
+      turnDetector:
+        TurnDecision.TurnDetector[
+          this.turnDetector === null || this.turnDetector === undefined
+            ? 0
+            : this.turnDetector
+        ],
+      endOfTurnProbability: this.endOfTurnProbability,
+      endOfTurnProbabilityThreshold: this.endOfTurnProbabilityThreshold,
+      silenceSeconds: this.silenceSeconds
+    };
+  }
+}
+export module TurnDecision {
+  /**
+   * Standard JavaScript object representation for TurnDecision
+   */
+  export interface AsObject {
+    outcome: TurnDecision.Outcome;
+    turnDetector: TurnDecision.TurnDetector;
+    endOfTurnProbability: number;
+    endOfTurnProbabilityThreshold: number;
+    silenceSeconds: number;
+  }
+
+  /**
+   * Protobuf JSON representation for TurnDecision
+   */
+  export interface AsProtobufJSON {
+    outcome: string;
+    turnDetector: string;
+    endOfTurnProbability: number;
+    endOfTurnProbabilityThreshold: number;
+    silenceSeconds: number;
+  }
+  export enum Outcome {
+    OUTCOME_UNSPECIFIED = 0,
+    OUTCOME_NOT_FINISHED = 1,
+    OUTCOME_NO_VERDICT = 2,
+    OUTCOME_DICTATION_GUARD = 3,
+    OUTCOME_HOLD_UNCERTAIN = 4,
+    OUTCOME_HOLD_MIN_DELAY = 5,
+    OUTCOME_FINISHED = 6,
+    OUTCOME_HOLD_ELAPSED = 7,
+    OUTCOME_SILENCE_LIMIT = 8,
+    OUTCOME_END_OF_SPEECH = 9,
+    OUTCOME_MAX_UTTERANCE_DURATION = 10,
+    OUTCOME_END_OF_STREAM = 11
+  }
+  export enum TurnDetector {
+    TURN_DETECTOR_UNSPECIFIED = 0,
+    TURN_DETECTOR_CHAT_LLM = 1,
+    TURN_DETECTOR_END_OF_UTTERANCE_LLM = 2,
+    TURN_DETECTOR_ONDEWO_DE = 3,
+    TURN_DETECTOR_ONDEWO_DE_FUSION = 4,
+    TURN_DETECTOR_PIPECAT_SMART_TURN = 5
   }
 }
 
