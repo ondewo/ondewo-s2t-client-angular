@@ -135,6 +135,13 @@ export class TranscribeRequestConfig implements GrpcMessage {
             Pyannote.deserializeBinaryFromReader
           );
           break;
+        case 13:
+          _instance.silero = new Silero();
+          _reader.readMessage(
+            _instance.silero,
+            Silero.deserializeBinaryFromReader
+          );
+          break;
         case 8:
           _instance.returnOptions = new TranscriptionReturnOptions();
           _reader.readMessage(
@@ -161,6 +168,9 @@ export class TranscribeRequestConfig implements GrpcMessage {
             _instance.s2tCloudProviderConfig,
             S2tCloudProviderConfig.deserializeBinaryFromReader
           );
+          break;
+        case 20:
+          _instance.acousticModelLookahead = _reader.readInt64String();
           break;
         default:
           _reader.skipField();
@@ -209,6 +219,13 @@ export class TranscribeRequestConfig implements GrpcMessage {
         Pyannote.serializeBinaryToWriter
       );
     }
+    if (_instance.silero) {
+      _writer.writeMessage(
+        13,
+        _instance.silero as any,
+        Silero.serializeBinaryToWriter
+      );
+    }
     if (_instance.returnOptions) {
       _writer.writeMessage(
         8,
@@ -236,6 +253,12 @@ export class TranscribeRequestConfig implements GrpcMessage {
         S2tCloudProviderConfig.serializeBinaryToWriter
       );
     }
+    if (
+      _instance.acousticModelLookahead !== undefined &&
+      _instance.acousticModelLookahead !== null
+    ) {
+      _writer.writeInt64String(20, _instance.acousticModelLookahead);
+    }
   }
 
   private _s2tPipelineId: string;
@@ -244,11 +267,13 @@ export class TranscribeRequestConfig implements GrpcMessage {
   private _postProcessing?: PostProcessingOptions;
   private _utteranceDetection?: UtteranceDetectionOptions;
   private _pyannote?: Pyannote;
+  private _silero?: Silero;
   private _returnOptions?: TranscriptionReturnOptions;
   private _language: string;
   private _task: string;
   private _s2tServiceConfig?: googleProtobuf001.Struct;
   private _s2tCloudProviderConfig?: S2tCloudProviderConfig;
+  private _acousticModelLookahead: string;
 
   private _oneofLanguageModelName: TranscribeRequestConfig.OneofLanguageModelNameCase =
     TranscribeRequestConfig.OneofLanguageModelNameCase.none;
@@ -277,6 +302,7 @@ export class TranscribeRequestConfig implements GrpcMessage {
       ? new UtteranceDetectionOptions(_value.utteranceDetection)
       : undefined;
     this.pyannote = _value.pyannote ? new Pyannote(_value.pyannote) : undefined;
+    this.silero = _value.silero ? new Silero(_value.silero) : undefined;
     this.returnOptions = _value.returnOptions
       ? new TranscriptionReturnOptions(_value.returnOptions)
       : undefined;
@@ -288,6 +314,7 @@ export class TranscribeRequestConfig implements GrpcMessage {
     this.s2tCloudProviderConfig = _value.s2tCloudProviderConfig
       ? new S2tCloudProviderConfig(_value.s2tCloudProviderConfig)
       : undefined;
+    this.acousticModelLookahead = _value.acousticModelLookahead;
     TranscribeRequestConfig.refineValues(this);
   }
   get s2tPipelineId(): string {
@@ -337,10 +364,22 @@ export class TranscribeRequestConfig implements GrpcMessage {
   }
   set pyannote(value: Pyannote | undefined) {
     if (value !== undefined && value !== null) {
+      this._silero = undefined;
       this._voiceActivityDetection =
         TranscribeRequestConfig.VoiceActivityDetectionCase.pyannote;
     }
     this._pyannote = value;
+  }
+  get silero(): Silero | undefined {
+    return this._silero;
+  }
+  set silero(value: Silero | undefined) {
+    if (value !== undefined && value !== null) {
+      this._pyannote = undefined;
+      this._voiceActivityDetection =
+        TranscribeRequestConfig.VoiceActivityDetectionCase.silero;
+    }
+    this._silero = value;
   }
   get returnOptions(): TranscriptionReturnOptions | undefined {
     return this._returnOptions;
@@ -375,6 +414,12 @@ export class TranscribeRequestConfig implements GrpcMessage {
   }
   set s2tCloudProviderConfig(value: S2tCloudProviderConfig | undefined) {
     this._s2tCloudProviderConfig = value;
+  }
+  get acousticModelLookahead(): string {
+    return this._acousticModelLookahead;
+  }
+  set acousticModelLookahead(value: string) {
+    this._acousticModelLookahead = value;
   }
   get oneofLanguageModelName() {
     return this._oneofLanguageModelName;
@@ -417,6 +462,7 @@ export class TranscribeRequestConfig implements GrpcMessage {
         ? this.utteranceDetection.toObject()
         : undefined,
       pyannote: this.pyannote ? this.pyannote.toObject() : undefined,
+      silero: this.silero ? this.silero.toObject() : undefined,
       returnOptions: this.returnOptions
         ? this.returnOptions.toObject()
         : undefined,
@@ -427,7 +473,8 @@ export class TranscribeRequestConfig implements GrpcMessage {
         : undefined,
       s2tCloudProviderConfig: this.s2tCloudProviderConfig
         ? this.s2tCloudProviderConfig.toObject()
-        : undefined
+        : undefined,
+      acousticModelLookahead: this.acousticModelLookahead
     };
   }
 
@@ -466,6 +513,7 @@ export class TranscribeRequestConfig implements GrpcMessage {
         ? this.utteranceDetection.toProtobufJSON(options)
         : null,
       pyannote: this.pyannote ? this.pyannote.toProtobufJSON(options) : null,
+      silero: this.silero ? this.silero.toProtobufJSON(options) : null,
       returnOptions: this.returnOptions
         ? this.returnOptions.toProtobufJSON(options)
         : null,
@@ -476,7 +524,8 @@ export class TranscribeRequestConfig implements GrpcMessage {
         : null,
       s2tCloudProviderConfig: this.s2tCloudProviderConfig
         ? this.s2tCloudProviderConfig.toProtobufJSON(options)
-        : null
+        : null,
+      acousticModelLookahead: this.acousticModelLookahead
     };
   }
 }
@@ -491,11 +540,13 @@ export module TranscribeRequestConfig {
     postProcessing?: PostProcessingOptions.AsObject;
     utteranceDetection?: UtteranceDetectionOptions.AsObject;
     pyannote?: Pyannote.AsObject;
+    silero?: Silero.AsObject;
     returnOptions?: TranscriptionReturnOptions.AsObject;
     language: string;
     task: string;
     s2tServiceConfig?: googleProtobuf001.Struct.AsObject;
     s2tCloudProviderConfig?: S2tCloudProviderConfig.AsObject;
+    acousticModelLookahead: string;
   }
 
   /**
@@ -508,11 +559,13 @@ export module TranscribeRequestConfig {
     postProcessing: PostProcessingOptions.AsProtobufJSON | null;
     utteranceDetection: UtteranceDetectionOptions.AsProtobufJSON | null;
     pyannote: Pyannote.AsProtobufJSON | null;
+    silero: Silero.AsProtobufJSON | null;
     returnOptions: TranscriptionReturnOptions.AsProtobufJSON | null;
     language: string;
     task: string;
     s2tServiceConfig: googleProtobuf001.Struct.AsProtobufJSON | null;
     s2tCloudProviderConfig: S2tCloudProviderConfig.AsProtobufJSON | null;
+    acousticModelLookahead: string;
   }
   export enum OneofLanguageModelNameCase {
     none = 0,
@@ -528,7 +581,8 @@ export module TranscribeRequestConfig {
   }
   export enum VoiceActivityDetectionCase {
     none = 0,
-    pyannote = 1
+    pyannote = 1,
+    silero = 2
   }
   export enum OneofReturnOptionsCase {
     none = 0,
@@ -1660,6 +1714,8 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     _instance.returnEndOfSpeechCandidate =
       _instance.returnEndOfSpeechCandidate || false;
     _instance.returnTurnDecisions = _instance.returnTurnDecisions || false;
+    _instance.returnProcessingMetrics =
+      _instance.returnProcessingMetrics || false;
   }
 
   /**
@@ -1704,6 +1760,9 @@ export class TranscriptionReturnOptions implements GrpcMessage {
           break;
         case 10:
           _instance.returnTurnDecisions = _reader.readBool();
+          break;
+        case 11:
+          _instance.returnProcessingMetrics = _reader.readBool();
           break;
         default:
           _reader.skipField();
@@ -1752,6 +1811,9 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     if (_instance.returnTurnDecisions) {
       _writer.writeBool(10, _instance.returnTurnDecisions);
     }
+    if (_instance.returnProcessingMetrics) {
+      _writer.writeBool(11, _instance.returnProcessingMetrics);
+    }
   }
 
   private _returnStartOfSpeech: boolean;
@@ -1764,6 +1826,7 @@ export class TranscriptionReturnOptions implements GrpcMessage {
   private _returnWordTiming: boolean;
   private _returnEndOfSpeechCandidate: boolean;
   private _returnTurnDecisions: boolean;
+  private _returnProcessingMetrics: boolean;
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -1783,6 +1846,7 @@ export class TranscriptionReturnOptions implements GrpcMessage {
     this.returnWordTiming = _value.returnWordTiming;
     this.returnEndOfSpeechCandidate = _value.returnEndOfSpeechCandidate;
     this.returnTurnDecisions = _value.returnTurnDecisions;
+    this.returnProcessingMetrics = _value.returnProcessingMetrics;
     TranscriptionReturnOptions.refineValues(this);
   }
   get returnStartOfSpeech(): boolean {
@@ -1845,6 +1909,12 @@ export class TranscriptionReturnOptions implements GrpcMessage {
   set returnTurnDecisions(value: boolean) {
     this._returnTurnDecisions = value;
   }
+  get returnProcessingMetrics(): boolean {
+    return this._returnProcessingMetrics;
+  }
+  set returnProcessingMetrics(value: boolean) {
+    this._returnProcessingMetrics = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -1870,7 +1940,8 @@ export class TranscriptionReturnOptions implements GrpcMessage {
       returnAlternativeWordsNr: this.returnAlternativeWordsNr,
       returnWordTiming: this.returnWordTiming,
       returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
-      returnTurnDecisions: this.returnTurnDecisions
+      returnTurnDecisions: this.returnTurnDecisions,
+      returnProcessingMetrics: this.returnProcessingMetrics
     };
   }
 
@@ -1900,7 +1971,8 @@ export class TranscriptionReturnOptions implements GrpcMessage {
       returnAlternativeWordsNr: this.returnAlternativeWordsNr,
       returnWordTiming: this.returnWordTiming,
       returnEndOfSpeechCandidate: this.returnEndOfSpeechCandidate,
-      returnTurnDecisions: this.returnTurnDecisions
+      returnTurnDecisions: this.returnTurnDecisions,
+      returnProcessingMetrics: this.returnProcessingMetrics
     };
   }
 }
@@ -1919,6 +1991,7 @@ export module TranscriptionReturnOptions {
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
     returnTurnDecisions: boolean;
+    returnProcessingMetrics: boolean;
   }
 
   /**
@@ -1935,6 +2008,7 @@ export module TranscriptionReturnOptions {
     returnWordTiming: boolean;
     returnEndOfSpeechCandidate: boolean;
     returnTurnDecisions: boolean;
+    returnProcessingMetrics: boolean;
   }
 }
 
@@ -2433,6 +2507,7 @@ export class Transcription implements GrpcMessage {
     _instance.confidenceScore = _instance.confidenceScore || 0;
     _instance.words = _instance.words || [];
     _instance.alternatives = _instance.alternatives || [];
+    _instance.detectedLanguage = _instance.detectedLanguage || '';
   }
 
   /**
@@ -2472,6 +2547,9 @@ export class Transcription implements GrpcMessage {
             messageInitializer4
           );
           break;
+        case 20:
+          _instance.detectedLanguage = _reader.readString();
+          break;
         default:
           _reader.skipField();
       }
@@ -2509,12 +2587,16 @@ export class Transcription implements GrpcMessage {
         TranscriptionAlternative.serializeBinaryToWriter
       );
     }
+    if (_instance.detectedLanguage) {
+      _writer.writeString(20, _instance.detectedLanguage);
+    }
   }
 
   private _transcription: string;
   private _confidenceScore: number;
   private _words?: WordDetail[];
   private _alternatives?: TranscriptionAlternative[];
+  private _detectedLanguage: string;
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -2528,6 +2610,7 @@ export class Transcription implements GrpcMessage {
     this.alternatives = (_value.alternatives || []).map(
       m => new TranscriptionAlternative(m)
     );
+    this.detectedLanguage = _value.detectedLanguage;
     Transcription.refineValues(this);
   }
   get transcription(): string {
@@ -2554,6 +2637,12 @@ export class Transcription implements GrpcMessage {
   set alternatives(value: TranscriptionAlternative[] | undefined) {
     this._alternatives = value;
   }
+  get detectedLanguage(): string {
+    return this._detectedLanguage;
+  }
+  set detectedLanguage(value: string) {
+    this._detectedLanguage = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -2573,7 +2662,8 @@ export class Transcription implements GrpcMessage {
       transcription: this.transcription,
       confidenceScore: this.confidenceScore,
       words: (this.words || []).map(m => m.toObject()),
-      alternatives: (this.alternatives || []).map(m => m.toObject())
+      alternatives: (this.alternatives || []).map(m => m.toObject()),
+      detectedLanguage: this.detectedLanguage
     };
   }
 
@@ -2599,7 +2689,8 @@ export class Transcription implements GrpcMessage {
       words: (this.words || []).map(m => m.toProtobufJSON(options)),
       alternatives: (this.alternatives || []).map(m =>
         m.toProtobufJSON(options)
-      )
+      ),
+      detectedLanguage: this.detectedLanguage
     };
   }
 }
@@ -2612,6 +2703,7 @@ export module Transcription {
     confidenceScore: number;
     words?: WordDetail.AsObject[];
     alternatives?: TranscriptionAlternative.AsObject[];
+    detectedLanguage: string;
   }
 
   /**
@@ -2622,6 +2714,7 @@ export module Transcription {
     confidenceScore: number;
     words: WordDetail.AsProtobufJSON[] | null;
     alternatives: TranscriptionAlternative.AsProtobufJSON[] | null;
+    detectedLanguage: string;
   }
 }
 
@@ -3434,6 +3527,7 @@ export class TranscribeStreamResponse implements GrpcMessage {
     _instance.audioUuid = _instance.audioUuid || '';
     _instance.endOfSpeechCandidate = _instance.endOfSpeechCandidate || false;
     _instance.turnDecision = _instance.turnDecision || undefined;
+    _instance.processingMetrics = _instance.processingMetrics || undefined;
   }
 
   /**
@@ -3485,6 +3579,13 @@ export class TranscribeStreamResponse implements GrpcMessage {
           _reader.readMessage(
             _instance.turnDecision,
             TurnDecision.deserializeBinaryFromReader
+          );
+          break;
+        case 11:
+          _instance.processingMetrics = new ProcessingMetrics();
+          _reader.readMessage(
+            _instance.processingMetrics,
+            ProcessingMetrics.deserializeBinaryFromReader
           );
           break;
         case 8:
@@ -3546,6 +3647,13 @@ export class TranscribeStreamResponse implements GrpcMessage {
         TurnDecision.serializeBinaryToWriter
       );
     }
+    if (_instance.processingMetrics) {
+      _writer.writeMessage(
+        11,
+        _instance.processingMetrics as any,
+        ProcessingMetrics.serializeBinaryToWriter
+      );
+    }
     if (_instance.config) {
       _writer.writeMessage(
         8,
@@ -3564,6 +3672,7 @@ export class TranscribeStreamResponse implements GrpcMessage {
   private _audioUuid: string;
   private _endOfSpeechCandidate: boolean;
   private _turnDecision?: TurnDecision;
+  private _processingMetrics?: ProcessingMetrics;
   private _config?: TranscribeRequestConfig;
 
   private _oneofConfig: TranscribeStreamResponse.OneofConfigCase =
@@ -3587,6 +3696,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
     this.endOfSpeechCandidate = _value.endOfSpeechCandidate;
     this.turnDecision = _value.turnDecision
       ? new TurnDecision(_value.turnDecision)
+      : undefined;
+    this.processingMetrics = _value.processingMetrics
+      ? new ProcessingMetrics(_value.processingMetrics)
       : undefined;
     this.config = _value.config
       ? new TranscribeRequestConfig(_value.config)
@@ -3647,6 +3759,12 @@ export class TranscribeStreamResponse implements GrpcMessage {
   set turnDecision(value: TurnDecision | undefined) {
     this._turnDecision = value;
   }
+  get processingMetrics(): ProcessingMetrics | undefined {
+    return this._processingMetrics;
+  }
+  set processingMetrics(value: ProcessingMetrics | undefined) {
+    this._processingMetrics = value;
+  }
   get config(): TranscribeRequestConfig | undefined {
     return this._config;
   }
@@ -3686,6 +3804,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
       turnDecision: this.turnDecision
         ? this.turnDecision.toObject()
         : undefined,
+      processingMetrics: this.processingMetrics
+        ? this.processingMetrics.toObject()
+        : undefined,
       config: this.config ? this.config.toObject() : undefined
     };
   }
@@ -3720,6 +3841,9 @@ export class TranscribeStreamResponse implements GrpcMessage {
       turnDecision: this.turnDecision
         ? this.turnDecision.toProtobufJSON(options)
         : null,
+      processingMetrics: this.processingMetrics
+        ? this.processingMetrics.toProtobufJSON(options)
+        : null,
       config: this.config ? this.config.toProtobufJSON(options) : null
     };
   }
@@ -3738,6 +3862,7 @@ export module TranscribeStreamResponse {
     audioUuid: string;
     endOfSpeechCandidate: boolean;
     turnDecision?: TurnDecision.AsObject;
+    processingMetrics?: ProcessingMetrics.AsObject;
     config?: TranscribeRequestConfig.AsObject;
   }
 
@@ -3754,6 +3879,7 @@ export module TranscribeStreamResponse {
     audioUuid: string;
     endOfSpeechCandidate: boolean;
     turnDecision: TurnDecision.AsProtobufJSON | null;
+    processingMetrics: ProcessingMetrics.AsProtobufJSON | null;
     config: TranscribeRequestConfig.AsProtobufJSON | null;
   }
   export enum OneofConfigCase {
@@ -4203,6 +4329,7 @@ export class TranscribeFileResponse implements GrpcMessage {
     _instance.transcriptions = _instance.transcriptions || [];
     _instance.time = _instance.time || 0;
     _instance.audioUuid = _instance.audioUuid || '';
+    _instance.processingMetrics = _instance.processingMetrics || undefined;
   }
 
   /**
@@ -4234,6 +4361,13 @@ export class TranscribeFileResponse implements GrpcMessage {
         case 3:
           _instance.audioUuid = _reader.readString();
           break;
+        case 4:
+          _instance.processingMetrics = new ProcessingMetrics();
+          _reader.readMessage(
+            _instance.processingMetrics,
+            ProcessingMetrics.deserializeBinaryFromReader
+          );
+          break;
         default:
           _reader.skipField();
       }
@@ -4264,11 +4398,19 @@ export class TranscribeFileResponse implements GrpcMessage {
     if (_instance.audioUuid) {
       _writer.writeString(3, _instance.audioUuid);
     }
+    if (_instance.processingMetrics) {
+      _writer.writeMessage(
+        4,
+        _instance.processingMetrics as any,
+        ProcessingMetrics.serializeBinaryToWriter
+      );
+    }
   }
 
   private _transcriptions?: Transcription[];
   private _time: number;
   private _audioUuid: string;
+  private _processingMetrics?: ProcessingMetrics;
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -4281,6 +4423,9 @@ export class TranscribeFileResponse implements GrpcMessage {
     );
     this.time = _value.time;
     this.audioUuid = _value.audioUuid;
+    this.processingMetrics = _value.processingMetrics
+      ? new ProcessingMetrics(_value.processingMetrics)
+      : undefined;
     TranscribeFileResponse.refineValues(this);
   }
   get transcriptions(): Transcription[] | undefined {
@@ -4301,6 +4446,12 @@ export class TranscribeFileResponse implements GrpcMessage {
   set audioUuid(value: string) {
     this._audioUuid = value;
   }
+  get processingMetrics(): ProcessingMetrics | undefined {
+    return this._processingMetrics;
+  }
+  set processingMetrics(value: ProcessingMetrics | undefined) {
+    this._processingMetrics = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -4319,7 +4470,10 @@ export class TranscribeFileResponse implements GrpcMessage {
     return {
       transcriptions: (this.transcriptions || []).map(m => m.toObject()),
       time: this.time,
-      audioUuid: this.audioUuid
+      audioUuid: this.audioUuid,
+      processingMetrics: this.processingMetrics
+        ? this.processingMetrics.toObject()
+        : undefined
     };
   }
 
@@ -4344,7 +4498,10 @@ export class TranscribeFileResponse implements GrpcMessage {
         m.toProtobufJSON(options)
       ),
       time: this.time,
-      audioUuid: this.audioUuid
+      audioUuid: this.audioUuid,
+      processingMetrics: this.processingMetrics
+        ? this.processingMetrics.toProtobufJSON(options)
+        : null
     };
   }
 }
@@ -4356,6 +4513,7 @@ export module TranscribeFileResponse {
     transcriptions?: Transcription.AsObject[];
     time: number;
     audioUuid: string;
+    processingMetrics?: ProcessingMetrics.AsObject;
   }
 
   /**
@@ -4365,6 +4523,692 @@ export module TranscribeFileResponse {
     transcriptions: Transcription.AsProtobufJSON[] | null;
     time: number;
     audioUuid: string;
+    processingMetrics: ProcessingMetrics.AsProtobufJSON | null;
+  }
+}
+
+/**
+ * Message implementation for ondewo.s2t.ProcessingMetrics
+ */
+export class ProcessingMetrics implements GrpcMessage {
+  static id = 'ondewo.s2t.ProcessingMetrics';
+
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource) {
+    const instance = new ProcessingMetrics();
+    ProcessingMetrics.deserializeBinaryFromReader(
+      instance,
+      new BinaryReader(bytes)
+    );
+    return instance;
+  }
+
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: ProcessingMetrics) {
+    _instance.steps = _instance.steps || [];
+    _instance.droppedSteps = _instance.droppedSteps || 0;
+    _instance.audioReceivedSeconds = _instance.audioReceivedSeconds || 0;
+    _instance.elapsedSeconds = _instance.elapsedSeconds || 0;
+  }
+
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(
+    _instance: ProcessingMetrics,
+    _reader: BinaryReader
+  ) {
+    while (_reader.nextField()) {
+      if (_reader.isEndGroup()) break;
+
+      switch (_reader.getFieldNumber()) {
+        case 1:
+          const messageInitializer1 = new ProcessingStep();
+          _reader.readMessage(
+            messageInitializer1,
+            ProcessingStep.deserializeBinaryFromReader
+          );
+          (_instance.steps = _instance.steps || []).push(messageInitializer1);
+          break;
+        case 2:
+          _instance.droppedSteps = _reader.readInt32();
+          break;
+        case 3:
+          _instance.audioReceivedSeconds = _reader.readDouble();
+          break;
+        case 4:
+          _instance.elapsedSeconds = _reader.readDouble();
+          break;
+        default:
+          _reader.skipField();
+      }
+    }
+
+    ProcessingMetrics.refineValues(_instance);
+  }
+
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(
+    _instance: ProcessingMetrics,
+    _writer: BinaryWriter
+  ) {
+    if (_instance.steps && _instance.steps.length) {
+      _writer.writeRepeatedMessage(
+        1,
+        _instance.steps as any,
+        ProcessingStep.serializeBinaryToWriter
+      );
+    }
+    if (_instance.droppedSteps) {
+      _writer.writeInt32(2, _instance.droppedSteps);
+    }
+    if (_instance.audioReceivedSeconds) {
+      _writer.writeDouble(3, _instance.audioReceivedSeconds);
+    }
+    if (_instance.elapsedSeconds) {
+      _writer.writeDouble(4, _instance.elapsedSeconds);
+    }
+  }
+
+  private _steps?: ProcessingStep[];
+  private _droppedSteps: number;
+  private _audioReceivedSeconds: number;
+  private _elapsedSeconds: number;
+
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of ProcessingMetrics to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<ProcessingMetrics.AsObject>) {
+    _value = _value || {};
+    this.steps = (_value.steps || []).map(m => new ProcessingStep(m));
+    this.droppedSteps = _value.droppedSteps;
+    this.audioReceivedSeconds = _value.audioReceivedSeconds;
+    this.elapsedSeconds = _value.elapsedSeconds;
+    ProcessingMetrics.refineValues(this);
+  }
+  get steps(): ProcessingStep[] | undefined {
+    return this._steps;
+  }
+  set steps(value: ProcessingStep[] | undefined) {
+    this._steps = value;
+  }
+  get droppedSteps(): number {
+    return this._droppedSteps;
+  }
+  set droppedSteps(value: number) {
+    this._droppedSteps = value;
+  }
+  get audioReceivedSeconds(): number {
+    return this._audioReceivedSeconds;
+  }
+  set audioReceivedSeconds(value: number) {
+    this._audioReceivedSeconds = value;
+  }
+  get elapsedSeconds(): number {
+    return this._elapsedSeconds;
+  }
+  set elapsedSeconds(value: number) {
+    this._elapsedSeconds = value;
+  }
+
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary() {
+    const writer = new BinaryWriter();
+    ProcessingMetrics.serializeBinaryToWriter(this, writer);
+    return writer.getResultBuffer();
+  }
+
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): ProcessingMetrics.AsObject {
+    return {
+      steps: (this.steps || []).map(m => m.toObject()),
+      droppedSteps: this.droppedSteps,
+      audioReceivedSeconds: this.audioReceivedSeconds,
+      elapsedSeconds: this.elapsedSeconds
+    };
+  }
+
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON() {
+    return this.toObject();
+  }
+
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(
+    // @ts-ignore
+    options?: ToProtobufJSONOptions
+  ): ProcessingMetrics.AsProtobufJSON {
+    return {
+      steps: (this.steps || []).map(m => m.toProtobufJSON(options)),
+      droppedSteps: this.droppedSteps,
+      audioReceivedSeconds: this.audioReceivedSeconds,
+      elapsedSeconds: this.elapsedSeconds
+    };
+  }
+}
+export module ProcessingMetrics {
+  /**
+   * Standard JavaScript object representation for ProcessingMetrics
+   */
+  export interface AsObject {
+    steps?: ProcessingStep.AsObject[];
+    droppedSteps: number;
+    audioReceivedSeconds: number;
+    elapsedSeconds: number;
+  }
+
+  /**
+   * Protobuf JSON representation for ProcessingMetrics
+   */
+  export interface AsProtobufJSON {
+    steps: ProcessingStep.AsProtobufJSON[] | null;
+    droppedSteps: number;
+    audioReceivedSeconds: number;
+    elapsedSeconds: number;
+  }
+}
+
+/**
+ * Message implementation for ondewo.s2t.ProcessingStep
+ */
+export class ProcessingStep implements GrpcMessage {
+  static id = 'ondewo.s2t.ProcessingStep';
+
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource) {
+    const instance = new ProcessingStep();
+    ProcessingStep.deserializeBinaryFromReader(
+      instance,
+      new BinaryReader(bytes)
+    );
+    return instance;
+  }
+
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: ProcessingStep) {
+    _instance.component = _instance.component || '';
+    _instance.step = _instance.step || '';
+    _instance.streamTimeSeconds = _instance.streamTimeSeconds || 0;
+    _instance.startSeconds = _instance.startSeconds || 0;
+    _instance.durationMs = _instance.durationMs || 0;
+    _instance.decision = _instance.decision || '';
+    _instance.details = _instance.details || {};
+  }
+
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(
+    _instance: ProcessingStep,
+    _reader: BinaryReader
+  ) {
+    while (_reader.nextField()) {
+      if (_reader.isEndGroup()) break;
+
+      switch (_reader.getFieldNumber()) {
+        case 1:
+          _instance.component = _reader.readString();
+          break;
+        case 2:
+          _instance.step = _reader.readString();
+          break;
+        case 3:
+          _instance.streamTimeSeconds = _reader.readDouble();
+          break;
+        case 4:
+          _instance.startSeconds = _reader.readDouble();
+          break;
+        case 5:
+          _instance.durationMs = _reader.readDouble();
+          break;
+        case 6:
+          _instance.score = _reader.readDouble();
+          break;
+        case 7:
+          _instance.threshold = _reader.readDouble();
+          break;
+        case 8:
+          _instance.decision = _reader.readString();
+          break;
+        case 9:
+          const msg_9 = {} as any;
+          _reader.readMessage(
+            msg_9,
+            ProcessingStep.DetailsEntry.deserializeBinaryFromReader
+          );
+          _instance.details = _instance.details || {};
+          _instance.details[msg_9.key] = msg_9.value;
+          break;
+        default:
+          _reader.skipField();
+      }
+    }
+
+    ProcessingStep.refineValues(_instance);
+  }
+
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(
+    _instance: ProcessingStep,
+    _writer: BinaryWriter
+  ) {
+    if (_instance.component) {
+      _writer.writeString(1, _instance.component);
+    }
+    if (_instance.step) {
+      _writer.writeString(2, _instance.step);
+    }
+    if (_instance.streamTimeSeconds) {
+      _writer.writeDouble(3, _instance.streamTimeSeconds);
+    }
+    if (_instance.startSeconds) {
+      _writer.writeDouble(4, _instance.startSeconds);
+    }
+    if (_instance.durationMs) {
+      _writer.writeDouble(5, _instance.durationMs);
+    }
+    if (_instance.score !== undefined && _instance.score !== null) {
+      _writer.writeDouble(6, _instance.score);
+    }
+    if (_instance.threshold !== undefined && _instance.threshold !== null) {
+      _writer.writeDouble(7, _instance.threshold);
+    }
+    if (_instance.decision) {
+      _writer.writeString(8, _instance.decision);
+    }
+    if (!!_instance.details) {
+      const keys_9 = Object.keys(_instance.details as any);
+
+      if (keys_9.length) {
+        const repeated_9 = keys_9
+          .map(key => ({ key: key, value: (_instance.details as any)[key] }))
+          .reduce((r, v) => [...r, v], [] as any[]);
+
+        _writer.writeRepeatedMessage(
+          9,
+          repeated_9,
+          ProcessingStep.DetailsEntry.serializeBinaryToWriter
+        );
+      }
+    }
+  }
+
+  private _component: string;
+  private _step: string;
+  private _streamTimeSeconds: number;
+  private _startSeconds: number;
+  private _durationMs: number;
+  private _score: number;
+  private _threshold: number;
+  private _decision: string;
+  private _details: { [prop: string]: string };
+
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of ProcessingStep to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<ProcessingStep.AsObject>) {
+    _value = _value || {};
+    this.component = _value.component;
+    this.step = _value.step;
+    this.streamTimeSeconds = _value.streamTimeSeconds;
+    this.startSeconds = _value.startSeconds;
+    this.durationMs = _value.durationMs;
+    this.score = _value.score;
+    this.threshold = _value.threshold;
+    this.decision = _value.decision;
+    (this.details = _value!.details
+      ? Object.keys(_value!.details).reduce(
+          (r, k) => ({ ...r, [k]: _value!.details![k] }),
+          {}
+        )
+      : {}),
+      ProcessingStep.refineValues(this);
+  }
+  get component(): string {
+    return this._component;
+  }
+  set component(value: string) {
+    this._component = value;
+  }
+  get step(): string {
+    return this._step;
+  }
+  set step(value: string) {
+    this._step = value;
+  }
+  get streamTimeSeconds(): number {
+    return this._streamTimeSeconds;
+  }
+  set streamTimeSeconds(value: number) {
+    this._streamTimeSeconds = value;
+  }
+  get startSeconds(): number {
+    return this._startSeconds;
+  }
+  set startSeconds(value: number) {
+    this._startSeconds = value;
+  }
+  get durationMs(): number {
+    return this._durationMs;
+  }
+  set durationMs(value: number) {
+    this._durationMs = value;
+  }
+  get score(): number {
+    return this._score;
+  }
+  set score(value: number) {
+    this._score = value;
+  }
+  get threshold(): number {
+    return this._threshold;
+  }
+  set threshold(value: number) {
+    this._threshold = value;
+  }
+  get decision(): string {
+    return this._decision;
+  }
+  set decision(value: string) {
+    this._decision = value;
+  }
+  get details(): { [prop: string]: string } {
+    return this._details;
+  }
+  set details(value: { [prop: string]: string }) {
+    this._details = value;
+  }
+
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary() {
+    const writer = new BinaryWriter();
+    ProcessingStep.serializeBinaryToWriter(this, writer);
+    return writer.getResultBuffer();
+  }
+
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): ProcessingStep.AsObject {
+    return {
+      component: this.component,
+      step: this.step,
+      streamTimeSeconds: this.streamTimeSeconds,
+      startSeconds: this.startSeconds,
+      durationMs: this.durationMs,
+      score: this.score,
+      threshold: this.threshold,
+      decision: this.decision,
+      details: this.details
+        ? Object.keys(this.details).reduce(
+            (r, k) => ({ ...r, [k]: this.details![k] }),
+            {}
+          )
+        : {}
+    };
+  }
+
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON() {
+    return this.toObject();
+  }
+
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(
+    // @ts-ignore
+    options?: ToProtobufJSONOptions
+  ): ProcessingStep.AsProtobufJSON {
+    return {
+      component: this.component,
+      step: this.step,
+      streamTimeSeconds: this.streamTimeSeconds,
+      startSeconds: this.startSeconds,
+      durationMs: this.durationMs,
+      score: this.score,
+      threshold: this.threshold,
+      decision: this.decision,
+      details: this.details
+        ? Object.keys(this.details).reduce(
+            (r, k) => ({ ...r, [k]: this.details![k] }),
+            {}
+          )
+        : {}
+    };
+  }
+}
+export module ProcessingStep {
+  /**
+   * Standard JavaScript object representation for ProcessingStep
+   */
+  export interface AsObject {
+    component: string;
+    step: string;
+    streamTimeSeconds: number;
+    startSeconds: number;
+    durationMs: number;
+    score: number;
+    threshold: number;
+    decision: string;
+    details: { [prop: string]: string };
+  }
+
+  /**
+   * Protobuf JSON representation for ProcessingStep
+   */
+  export interface AsProtobufJSON {
+    component: string;
+    step: string;
+    streamTimeSeconds: number;
+    startSeconds: number;
+    durationMs: number;
+    score: number;
+    threshold: number;
+    decision: string;
+    details: { [prop: string]: string };
+  }
+
+  /**
+   * Message implementation for ondewo.s2t.ProcessingStep.DetailsEntry
+   */
+  export class DetailsEntry implements GrpcMessage {
+    static id = 'ondewo.s2t.ProcessingStep.DetailsEntry';
+
+    /**
+     * Deserialize binary data to message
+     * @param instance message instance
+     */
+    static deserializeBinary(bytes: ByteSource) {
+      const instance = new DetailsEntry();
+      DetailsEntry.deserializeBinaryFromReader(
+        instance,
+        new BinaryReader(bytes)
+      );
+      return instance;
+    }
+
+    /**
+     * Check all the properties and set default protobuf values if necessary
+     * @param _instance message instance
+     */
+    static refineValues(_instance: DetailsEntry) {
+      _instance.key = _instance.key || '';
+      _instance.value = _instance.value || '';
+    }
+
+    /**
+     * Deserializes / reads binary message into message instance using provided binary reader
+     * @param _instance message instance
+     * @param _reader binary reader instance
+     */
+    static deserializeBinaryFromReader(
+      _instance: DetailsEntry,
+      _reader: BinaryReader
+    ) {
+      while (_reader.nextField()) {
+        if (_reader.isEndGroup()) break;
+
+        switch (_reader.getFieldNumber()) {
+          case 1:
+            _instance.key = _reader.readString();
+            break;
+          case 2:
+            _instance.value = _reader.readString();
+            break;
+          default:
+            _reader.skipField();
+        }
+      }
+
+      DetailsEntry.refineValues(_instance);
+    }
+
+    /**
+     * Serializes a message to binary format using provided binary reader
+     * @param _instance message instance
+     * @param _writer binary writer instance
+     */
+    static serializeBinaryToWriter(
+      _instance: DetailsEntry,
+      _writer: BinaryWriter
+    ) {
+      if (_instance.key) {
+        _writer.writeString(1, _instance.key);
+      }
+      if (_instance.value) {
+        _writer.writeString(2, _instance.value);
+      }
+    }
+
+    private _key: string;
+    private _value: string;
+
+    /**
+     * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+     * @param _value initial values object or instance of DetailsEntry to deeply clone from
+     */
+    constructor(_value?: RecursivePartial<DetailsEntry.AsObject>) {
+      _value = _value || {};
+      this.key = _value.key;
+      this.value = _value.value;
+      DetailsEntry.refineValues(this);
+    }
+    get key(): string {
+      return this._key;
+    }
+    set key(value: string) {
+      this._key = value;
+    }
+    get value(): string {
+      return this._value;
+    }
+    set value(value: string) {
+      this._value = value;
+    }
+
+    /**
+     * Serialize message to binary data
+     * @param instance message instance
+     */
+    serializeBinary() {
+      const writer = new BinaryWriter();
+      DetailsEntry.serializeBinaryToWriter(this, writer);
+      return writer.getResultBuffer();
+    }
+
+    /**
+     * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+     */
+    toObject(): DetailsEntry.AsObject {
+      return {
+        key: this.key,
+        value: this.value
+      };
+    }
+
+    /**
+     * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+     */
+    toJSON() {
+      return this.toObject();
+    }
+
+    /**
+     * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+     * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+     * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+     */
+    toProtobufJSON(
+      // @ts-ignore
+      options?: ToProtobufJSONOptions
+    ): DetailsEntry.AsProtobufJSON {
+      return {
+        key: this.key,
+        value: this.value
+      };
+    }
+  }
+  export module DetailsEntry {
+    /**
+     * Standard JavaScript object representation for DetailsEntry
+     */
+    export interface AsObject {
+      key: string;
+      value: string;
+    }
+
+    /**
+     * Protobuf JSON representation for DetailsEntry
+     */
+    export interface AsProtobufJSON {
+      key: string;
+      value: string;
+    }
   }
 }
 
@@ -6394,6 +7238,7 @@ export class AcousticModels implements GrpcMessage {
     _instance.s2tCloudServiceMicrosoft =
       _instance.s2tCloudServiceMicrosoft || undefined;
     _instance.parakeet = _instance.parakeet || undefined;
+    _instance.nemotronStreaming = _instance.nemotronStreaming || undefined;
   }
 
   /**
@@ -6473,6 +7318,13 @@ export class AcousticModels implements GrpcMessage {
           _reader.readMessage(
             _instance.parakeet,
             Parakeet.deserializeBinaryFromReader
+          );
+          break;
+        case 11:
+          _instance.nemotronStreaming = new NemotronStreaming();
+          _reader.readMessage(
+            _instance.nemotronStreaming,
+            NemotronStreaming.deserializeBinaryFromReader
           );
           break;
         default:
@@ -6558,6 +7410,13 @@ export class AcousticModels implements GrpcMessage {
         Parakeet.serializeBinaryToWriter
       );
     }
+    if (_instance.nemotronStreaming) {
+      _writer.writeMessage(
+        11,
+        _instance.nemotronStreaming as any,
+        NemotronStreaming.serializeBinaryToWriter
+      );
+    }
   }
 
   private _type: string;
@@ -6570,6 +7429,7 @@ export class AcousticModels implements GrpcMessage {
   private _s2tCloudServiceGoogle?: S2tCloudServiceGoogle;
   private _s2tCloudServiceMicrosoft?: S2tCloudServiceMicrosoft;
   private _parakeet?: Parakeet;
+  private _nemotronStreaming?: NemotronStreaming;
 
   /**
    * Message constructor. Initializes the properties and applies default Protobuf values if necessary
@@ -6599,6 +7459,9 @@ export class AcousticModels implements GrpcMessage {
       ? new S2tCloudServiceMicrosoft(_value.s2tCloudServiceMicrosoft)
       : undefined;
     this.parakeet = _value.parakeet ? new Parakeet(_value.parakeet) : undefined;
+    this.nemotronStreaming = _value.nemotronStreaming
+      ? new NemotronStreaming(_value.nemotronStreaming)
+      : undefined;
     AcousticModels.refineValues(this);
   }
   get type(): string {
@@ -6661,6 +7524,12 @@ export class AcousticModels implements GrpcMessage {
   set parakeet(value: Parakeet | undefined) {
     this._parakeet = value;
   }
+  get nemotronStreaming(): NemotronStreaming | undefined {
+    return this._nemotronStreaming;
+  }
+  set nemotronStreaming(value: NemotronStreaming | undefined) {
+    this._nemotronStreaming = value;
+  }
 
   /**
    * Serialize message to binary data
@@ -6698,7 +7567,10 @@ export class AcousticModels implements GrpcMessage {
       s2tCloudServiceMicrosoft: this.s2tCloudServiceMicrosoft
         ? this.s2tCloudServiceMicrosoft.toObject()
         : undefined,
-      parakeet: this.parakeet ? this.parakeet.toObject() : undefined
+      parakeet: this.parakeet ? this.parakeet.toObject() : undefined,
+      nemotronStreaming: this.nemotronStreaming
+        ? this.nemotronStreaming.toObject()
+        : undefined
     };
   }
 
@@ -6740,7 +7612,10 @@ export class AcousticModels implements GrpcMessage {
       s2tCloudServiceMicrosoft: this.s2tCloudServiceMicrosoft
         ? this.s2tCloudServiceMicrosoft.toProtobufJSON(options)
         : null,
-      parakeet: this.parakeet ? this.parakeet.toProtobufJSON(options) : null
+      parakeet: this.parakeet ? this.parakeet.toProtobufJSON(options) : null,
+      nemotronStreaming: this.nemotronStreaming
+        ? this.nemotronStreaming.toProtobufJSON(options)
+        : null
     };
   }
 }
@@ -6759,6 +7634,7 @@ export module AcousticModels {
     s2tCloudServiceGoogle?: S2tCloudServiceGoogle.AsObject;
     s2tCloudServiceMicrosoft?: S2tCloudServiceMicrosoft.AsObject;
     parakeet?: Parakeet.AsObject;
+    nemotronStreaming?: NemotronStreaming.AsObject;
   }
 
   /**
@@ -6775,6 +7651,7 @@ export module AcousticModels {
     s2tCloudServiceGoogle: S2tCloudServiceGoogle.AsProtobufJSON | null;
     s2tCloudServiceMicrosoft: S2tCloudServiceMicrosoft.AsProtobufJSON | null;
     parakeet: Parakeet.AsProtobufJSON | null;
+    nemotronStreaming: NemotronStreaming.AsProtobufJSON | null;
   }
 }
 
@@ -8755,6 +9632,381 @@ export module Parakeet {
     checkStatusTimeout: string;
     tritonServerHost: string;
     tritonServerPort: string;
+  }
+}
+
+/**
+ * Message implementation for ondewo.s2t.NemotronStreaming
+ */
+export class NemotronStreaming implements GrpcMessage {
+  static id = 'ondewo.s2t.NemotronStreaming';
+
+  /**
+   * Deserialize binary data to message
+   * @param instance message instance
+   */
+  static deserializeBinary(bytes: ByteSource) {
+    const instance = new NemotronStreaming();
+    NemotronStreaming.deserializeBinaryFromReader(
+      instance,
+      new BinaryReader(bytes)
+    );
+    return instance;
+  }
+
+  /**
+   * Check all the properties and set default protobuf values if necessary
+   * @param _instance message instance
+   */
+  static refineValues(_instance: NemotronStreaming) {
+    _instance.tritonModelName = _instance.tritonModelName || '';
+    _instance.offlineTritonModelName = _instance.offlineTritonModelName || '';
+    _instance.tritonServerHost = _instance.tritonServerHost || '';
+    _instance.finalFromOffline = _instance.finalFromOffline || false;
+    _instance.applyTranscribeNotFinalPeriod =
+      _instance.applyTranscribeNotFinalPeriod || false;
+  }
+
+  /**
+   * Deserializes / reads binary message into message instance using provided binary reader
+   * @param _instance message instance
+   * @param _reader binary reader instance
+   */
+  static deserializeBinaryFromReader(
+    _instance: NemotronStreaming,
+    _reader: BinaryReader
+  ) {
+    while (_reader.nextField()) {
+      if (_reader.isEndGroup()) break;
+
+      switch (_reader.getFieldNumber()) {
+        case 1:
+          _instance.tritonModelName = _reader.readString();
+          break;
+        case 2:
+          _instance.tritonModelVersion = _reader.readString();
+          break;
+        case 3:
+          _instance.offlineTritonModelName = _reader.readString();
+          break;
+        case 4:
+          _instance.offlineTritonModelVersion = _reader.readString();
+          break;
+        case 5:
+          _instance.checkStatusTimeout = _reader.readInt64String();
+          break;
+        case 6:
+          _instance.tritonServerHost = _reader.readString();
+          break;
+        case 7:
+          _instance.tritonServerPort = _reader.readInt64String();
+          break;
+        case 8:
+          _instance.language = _reader.readString();
+          break;
+        case 9:
+          _instance.lookahead = _reader.readInt64String();
+          break;
+        case 10:
+          _instance.wordTiming = _reader.readString();
+          break;
+        case 11:
+          _instance.finalFromOffline = _reader.readBool();
+          break;
+        case 12:
+          _instance.applyTranscribeNotFinalPeriod = _reader.readBool();
+          break;
+        case 13:
+          _instance.requestTimeoutSeconds = _reader.readFloat();
+          break;
+        default:
+          _reader.skipField();
+      }
+    }
+
+    NemotronStreaming.refineValues(_instance);
+  }
+
+  /**
+   * Serializes a message to binary format using provided binary reader
+   * @param _instance message instance
+   * @param _writer binary writer instance
+   */
+  static serializeBinaryToWriter(
+    _instance: NemotronStreaming,
+    _writer: BinaryWriter
+  ) {
+    if (_instance.tritonModelName) {
+      _writer.writeString(1, _instance.tritonModelName);
+    }
+    if (
+      _instance.tritonModelVersion !== undefined &&
+      _instance.tritonModelVersion !== null
+    ) {
+      _writer.writeString(2, _instance.tritonModelVersion);
+    }
+    if (_instance.offlineTritonModelName) {
+      _writer.writeString(3, _instance.offlineTritonModelName);
+    }
+    if (
+      _instance.offlineTritonModelVersion !== undefined &&
+      _instance.offlineTritonModelVersion !== null
+    ) {
+      _writer.writeString(4, _instance.offlineTritonModelVersion);
+    }
+    if (
+      _instance.checkStatusTimeout !== undefined &&
+      _instance.checkStatusTimeout !== null
+    ) {
+      _writer.writeInt64String(5, _instance.checkStatusTimeout);
+    }
+    if (_instance.tritonServerHost) {
+      _writer.writeString(6, _instance.tritonServerHost);
+    }
+    if (
+      _instance.tritonServerPort !== undefined &&
+      _instance.tritonServerPort !== null
+    ) {
+      _writer.writeInt64String(7, _instance.tritonServerPort);
+    }
+    if (_instance.language !== undefined && _instance.language !== null) {
+      _writer.writeString(8, _instance.language);
+    }
+    if (_instance.lookahead !== undefined && _instance.lookahead !== null) {
+      _writer.writeInt64String(9, _instance.lookahead);
+    }
+    if (_instance.wordTiming !== undefined && _instance.wordTiming !== null) {
+      _writer.writeString(10, _instance.wordTiming);
+    }
+    if (_instance.finalFromOffline) {
+      _writer.writeBool(11, _instance.finalFromOffline);
+    }
+    if (_instance.applyTranscribeNotFinalPeriod) {
+      _writer.writeBool(12, _instance.applyTranscribeNotFinalPeriod);
+    }
+    if (
+      _instance.requestTimeoutSeconds !== undefined &&
+      _instance.requestTimeoutSeconds !== null
+    ) {
+      _writer.writeFloat(13, _instance.requestTimeoutSeconds);
+    }
+  }
+
+  private _tritonModelName: string;
+  private _tritonModelVersion: string;
+  private _offlineTritonModelName: string;
+  private _offlineTritonModelVersion: string;
+  private _checkStatusTimeout: string;
+  private _tritonServerHost: string;
+  private _tritonServerPort: string;
+  private _language: string;
+  private _lookahead: string;
+  private _wordTiming: string;
+  private _finalFromOffline: boolean;
+  private _applyTranscribeNotFinalPeriod: boolean;
+  private _requestTimeoutSeconds: number;
+
+  /**
+   * Message constructor. Initializes the properties and applies default Protobuf values if necessary
+   * @param _value initial values object or instance of NemotronStreaming to deeply clone from
+   */
+  constructor(_value?: RecursivePartial<NemotronStreaming.AsObject>) {
+    _value = _value || {};
+    this.tritonModelName = _value.tritonModelName;
+    this.tritonModelVersion = _value.tritonModelVersion;
+    this.offlineTritonModelName = _value.offlineTritonModelName;
+    this.offlineTritonModelVersion = _value.offlineTritonModelVersion;
+    this.checkStatusTimeout = _value.checkStatusTimeout;
+    this.tritonServerHost = _value.tritonServerHost;
+    this.tritonServerPort = _value.tritonServerPort;
+    this.language = _value.language;
+    this.lookahead = _value.lookahead;
+    this.wordTiming = _value.wordTiming;
+    this.finalFromOffline = _value.finalFromOffline;
+    this.applyTranscribeNotFinalPeriod = _value.applyTranscribeNotFinalPeriod;
+    this.requestTimeoutSeconds = _value.requestTimeoutSeconds;
+    NemotronStreaming.refineValues(this);
+  }
+  get tritonModelName(): string {
+    return this._tritonModelName;
+  }
+  set tritonModelName(value: string) {
+    this._tritonModelName = value;
+  }
+  get tritonModelVersion(): string {
+    return this._tritonModelVersion;
+  }
+  set tritonModelVersion(value: string) {
+    this._tritonModelVersion = value;
+  }
+  get offlineTritonModelName(): string {
+    return this._offlineTritonModelName;
+  }
+  set offlineTritonModelName(value: string) {
+    this._offlineTritonModelName = value;
+  }
+  get offlineTritonModelVersion(): string {
+    return this._offlineTritonModelVersion;
+  }
+  set offlineTritonModelVersion(value: string) {
+    this._offlineTritonModelVersion = value;
+  }
+  get checkStatusTimeout(): string {
+    return this._checkStatusTimeout;
+  }
+  set checkStatusTimeout(value: string) {
+    this._checkStatusTimeout = value;
+  }
+  get tritonServerHost(): string {
+    return this._tritonServerHost;
+  }
+  set tritonServerHost(value: string) {
+    this._tritonServerHost = value;
+  }
+  get tritonServerPort(): string {
+    return this._tritonServerPort;
+  }
+  set tritonServerPort(value: string) {
+    this._tritonServerPort = value;
+  }
+  get language(): string {
+    return this._language;
+  }
+  set language(value: string) {
+    this._language = value;
+  }
+  get lookahead(): string {
+    return this._lookahead;
+  }
+  set lookahead(value: string) {
+    this._lookahead = value;
+  }
+  get wordTiming(): string {
+    return this._wordTiming;
+  }
+  set wordTiming(value: string) {
+    this._wordTiming = value;
+  }
+  get finalFromOffline(): boolean {
+    return this._finalFromOffline;
+  }
+  set finalFromOffline(value: boolean) {
+    this._finalFromOffline = value;
+  }
+  get applyTranscribeNotFinalPeriod(): boolean {
+    return this._applyTranscribeNotFinalPeriod;
+  }
+  set applyTranscribeNotFinalPeriod(value: boolean) {
+    this._applyTranscribeNotFinalPeriod = value;
+  }
+  get requestTimeoutSeconds(): number {
+    return this._requestTimeoutSeconds;
+  }
+  set requestTimeoutSeconds(value: number) {
+    this._requestTimeoutSeconds = value;
+  }
+
+  /**
+   * Serialize message to binary data
+   * @param instance message instance
+   */
+  serializeBinary() {
+    const writer = new BinaryWriter();
+    NemotronStreaming.serializeBinaryToWriter(this, writer);
+    return writer.getResultBuffer();
+  }
+
+  /**
+   * Cast message to standard JavaScript object (all non-primitive values are deeply cloned)
+   */
+  toObject(): NemotronStreaming.AsObject {
+    return {
+      tritonModelName: this.tritonModelName,
+      tritonModelVersion: this.tritonModelVersion,
+      offlineTritonModelName: this.offlineTritonModelName,
+      offlineTritonModelVersion: this.offlineTritonModelVersion,
+      checkStatusTimeout: this.checkStatusTimeout,
+      tritonServerHost: this.tritonServerHost,
+      tritonServerPort: this.tritonServerPort,
+      language: this.language,
+      lookahead: this.lookahead,
+      wordTiming: this.wordTiming,
+      finalFromOffline: this.finalFromOffline,
+      applyTranscribeNotFinalPeriod: this.applyTranscribeNotFinalPeriod,
+      requestTimeoutSeconds: this.requestTimeoutSeconds
+    };
+  }
+
+  /**
+   * Convenience method to support JSON.stringify(message), replicates the structure of toObject()
+   */
+  toJSON() {
+    return this.toObject();
+  }
+
+  /**
+   * Cast message to JSON using protobuf JSON notation: https://developers.google.com/protocol-buffers/docs/proto3#json
+   * Attention: output differs from toObject() e.g. enums are represented as names and not as numbers, Timestamp is an ISO Date string format etc.
+   * If the message itself or some of descendant messages is google.protobuf.Any, you MUST provide a message pool as options. If not, the messagePool is not required
+   */
+  toProtobufJSON(
+    // @ts-ignore
+    options?: ToProtobufJSONOptions
+  ): NemotronStreaming.AsProtobufJSON {
+    return {
+      tritonModelName: this.tritonModelName,
+      tritonModelVersion: this.tritonModelVersion,
+      offlineTritonModelName: this.offlineTritonModelName,
+      offlineTritonModelVersion: this.offlineTritonModelVersion,
+      checkStatusTimeout: this.checkStatusTimeout,
+      tritonServerHost: this.tritonServerHost,
+      tritonServerPort: this.tritonServerPort,
+      language: this.language,
+      lookahead: this.lookahead,
+      wordTiming: this.wordTiming,
+      finalFromOffline: this.finalFromOffline,
+      applyTranscribeNotFinalPeriod: this.applyTranscribeNotFinalPeriod,
+      requestTimeoutSeconds: this.requestTimeoutSeconds
+    };
+  }
+}
+export module NemotronStreaming {
+  /**
+   * Standard JavaScript object representation for NemotronStreaming
+   */
+  export interface AsObject {
+    tritonModelName: string;
+    tritonModelVersion: string;
+    offlineTritonModelName: string;
+    offlineTritonModelVersion: string;
+    checkStatusTimeout: string;
+    tritonServerHost: string;
+    tritonServerPort: string;
+    language: string;
+    lookahead: string;
+    wordTiming: string;
+    finalFromOffline: boolean;
+    applyTranscribeNotFinalPeriod: boolean;
+    requestTimeoutSeconds: number;
+  }
+
+  /**
+   * Protobuf JSON representation for NemotronStreaming
+   */
+  export interface AsProtobufJSON {
+    tritonModelName: string;
+    tritonModelVersion: string;
+    offlineTritonModelName: string;
+    offlineTritonModelVersion: string;
+    checkStatusTimeout: string;
+    tritonServerHost: string;
+    tritonServerPort: string;
+    language: string;
+    lookahead: string;
+    wordTiming: string;
+    finalFromOffline: boolean;
+    applyTranscribeNotFinalPeriod: boolean;
+    requestTimeoutSeconds: number;
   }
 }
 
